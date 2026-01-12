@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#6F4E37" />
+  <title>Tassea MVP (Employee/Admin Demo)</title>
+  <style>
+    :root{
+      --bg:#f8f5ef;
+      --ink:#6F4E37;
+      --muted:#5A3E2D;
+      --card:#ffffff;
+      --line:#593E2C;
+      --shadow: 0 12px 30px rgba(0,0,0,.08);
+      --accent:#5A3E2D;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+
+      --navH: 104px;
+      --navItem: #6F4E37;
+      --navBg: #BA9D8A;
+
+      --pad: 22px;
+      --safeT: env(safe-area-inset-top, 0px);
+      --safeB: env(safe-area-inset-bottom, 0px);
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    .phone{
+      min-height:100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      background:#fff;
+      position:relative;
+      overflow:hidden;
+      padding-top: var(--safeT);
+    }
+
+    .pageScroll{
+      height: calc(100dvh - var(--navH) - var(--safeT));
+      overflow-y:auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(var(--navH) + var(--safeB) + 16px);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .pageScroll::-webkit-scrollbar{ width:0; height:0; }
+
+    .section{ padding: 26px var(--pad) 0; }
+    .serif{ font-family: ui-serif, Georgia, "Times New Roman", Times, serif; letter-spacing:.4px; }
+    .title{ font-size: 32px; font-weight: 500; margin: 10px 0 6px; }
+    .subtitle{ color: var(--muted); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; }
+    .kicker{ color: var(--muted); font-size: 14px; margin-top: 6px; line-height:1.35; }
+    .small{ color: var(--muted); font-size: 13px; }
+    .rule{ width:34px; height:2px; background: var(--accent); margin: 10px 0 14px; }
+
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(89,62,44,.35);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.05);
+    }
+    .pad{ padding: 16px; }
+    .list{ display:grid; gap: 14px; padding: 12px 0 0; }
+    .rowBetween{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+
+    .fieldLabel{
+      font-size:12px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin:18px 0 8px;
+    }
+    .input, select.input{
+      width:100%;
+      padding:14px 14px;
+      border:1px solid rgba(89,62,44,.35);
+      background:#fff;
+      border-radius: 12px;
+      font-size:15px;
+      outline:none;
+      appearance: none;
+      color: var(--ink);
+    }
+
+    .btn{
+      width:100%;
+      padding:14px 14px;
+      border:1px solid rgba(89,62,44,.35);
+      background:#fff;
+      color: var(--ink);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-size:12px;
+      cursor:pointer;
+      border-radius: 12px;
+    }
+    .btnPrimary{ background: var(--ink); color:#fff; border-color: var(--ink); }
+    .btnDanger{ background: var(--danger); color:#fff; border-color: var(--danger); }
+    .btnRow{ display:flex; gap: 10px; }
+    .btnSm{ padding: 10px 12px; font-size: 11px; letter-spacing: 2px; border-radius: 12px; }
+
+    .infoBox{
+      margin:14px 0 0;
+      background: rgba(186,157,138,.28);
+      border:1px solid rgba(89,62,44,.25);
+      border-radius:14px;
+      color: var(--muted);
+      font-size:12px;
+      padding:12px 14px;
+      line-height:1.45;
+    }
+    .infoBox b{ color: var(--ink); }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid rgba(89,62,44,.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: #fff;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .bottomNav{
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(var(--navH) + var(--safeB));
+    background: var(--navBg);
+    border-top: 1px solid rgba(89,62,44,.35);
+
+    display:grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); /* ✅ prevents overflow */
+    padding: 10px 8px calc(10px + var(--safeB));      /* ✅ tighter */
+    z-index: 50;
+    box-shadow: 0 -10px 30px rgba(0,0,0,.10);
+    }
+
+    .navItem{
+    min-width: 0;                 /* ✅ allows shrinking inside grid */
+    display:grid;
+    place-items:center;
+    gap: 5px;
+    color: var(--navItem);
+    font-size:9px;                /* ✅ slightly smaller */
+    letter-spacing:2px;
+    text-transform:uppercase;
+    text-decoration:none;
+    user-select:none;
+    text-align:center;
+    padding: 6px 0;
+    border-radius: 12px;
+    }
+
+    .navItem svg{
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display:block;
+    }
+
+
+    .navItem.active{
+      color:#fff;
+      background: rgba(111,78,55,.35);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .dot{
+      width:5px;height:5px;border-radius:999px;background:#fff;margin-top:-4px;
+      display:none;
+    }
+
+    .toast{
+      background: rgba(34,197,94,.12);
+      border: 1px solid rgba(34,197,94,.25);
+      color: #0f5132;
+      padding:10px 12px;
+      border-radius: 14px;
+      margin: 12px var(--pad) 0;
+      font-size: 13px;
+      display:none;
+    }
+
+    video{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid rgba(89,62,44,.35);
+      background: #000;
+    }
+
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+
+<body>
+<div class="phone">
+  <div id="toast" class="toast"></div>
+  <div id="scroll" class="pageScroll"></div>
+
+  <nav class="bottomNav" id="nav" style="display:none;">
+    <a class="navItem" data-tab="scan" href="#"><span id="i-scan"></span><div>Scan</div><div class="dot" id="dot-scan"></div></a>
+    <a class="navItem" data-tab="checkout" href="#"><span id="i-checkout"></span><div>Checkout</div><div class="dot" id="dot-checkout"></div></a>
+    <a class="navItem" data-tab="occupancy" href="#"><span id="i-occup"></span><div>Occup.</div><div class="dot" id="dot-occupancy"></div></a>
+    <a class="navItem" data-tab="post" href="#"><span id="i-post"></span><div>Post</div><div class="dot" id="dot-post"></div></a>
+    <a class="navItem" data-tab="stats" href="#"><span id="i-stats"></span><div>Stats</div><div class="dot" id="dot-stats"></div></a>
+    <a class="navItem" data-tab="settings" href="#"><span id="i-settings"></span><div>Settings</div><div class="dot" id="dot-settings"></div></a>
+  </nav>
+</div>
+
+<script>
+  // ✅ icons
+  const ICONS = {
+    scan: () => `<svg viewBox="0 0 24 24"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>`,
+    checkout: () => `<svg viewBox="0 0 24 24"><path d="M6 7h12"/><path d="M6 11h12"/><path d="M6 15h8"/><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2z"/></svg>`,
+    occup: () => `<svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20V6"/></svg>`,
+    post: () => `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`,
+    stats: () => `<svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-3 3 2 5-6"/></svg>`,
+    admin: () => `<svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a7.7 7.7 0 0 0 .1-1l2-1.2-2-3.5-2.3.5a7.5 7.5 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.5 7.5 0 0 0-1.7 1L5.5 9.3 3.5 12.8l2 1.2a7.7 7.7 0 0 0 .1 1l-2 1.2 2 3.5 2.3-.5a7.5 7.5 0 0 0 1.7 1l.4 2.4h4.2l.4-2.4a7.5 7.5 0 0 0 1.7-1l2.3.5 2-3.5z"/></svg>`,
+    settings: () => `<svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a7.7 7.7 0 0 0 .1-1l2-1.2-2-3.5-2.3.5a7.5 7.5 0 0 0-1.7-1l-.4-2.4H9.9l-.4 2.4a7.5 7.5 0 0 0-1.7 1L5.5 9.3 3.5 12.8l2 1.2a7.7 7.7 0 0 0 .1 1l-2 1.2 2 3.5 2.3-.5a7.5 7.5 0 0 0 1.7 1l.4 2.4h4.2l.4-2.4a7.5 7.5 0 0 0 1.7-1l2.3.5 2-3.5z"/></svg>`
+  };
+
+  function mountIcons(){
+    document.getElementById("i-scan").innerHTML = ICONS.scan();
+    document.getElementById("i-checkout").innerHTML = ICONS.checkout();
+    document.getElementById("i-occup").innerHTML = ICONS.occup();
+    document.getElementById("i-post").innerHTML = ICONS.post();
+    document.getElementById("i-stats").innerHTML = ICONS.stats();
+    document.getElementById("i-settings").innerHTML = ICONS.settings();
+  }
+
+  const CAFES = [
+    { id: 1, name: "Bean Theory" },
+    { id: 2, name: "Café Lumière" },
+    { id: 3, name: "Brew & Mortar" },
+    { id: 4, name: "Riverside Roasters" },
+  ];
+
+  const STORAGE = "tassea_employee_demo_v2";
+  const FEED_SHARED_KEY = "tassea_shared_feed_v1";
+  const OCCUPANCY_SHARED_KEY = "tassea_shared_occupancy_v1";
+
+  function defaultState(){
+    return {
+      user: null,
+      tab: "scan",
+      lastScannedMemberId: "",
+      config: {
+        rewardGoal: 100,
+        pointsPerPurchase: 10,
+        multFav: 1.00,
+        multFav2: 0.85,
+        multOther: 0.70,
+      },
+      logs: []
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE);
+      if(!raw) return defaultState();
+      const s = JSON.parse(raw);
+      return { ...defaultState(), ...s, config: { ...defaultState().config, ...(s.config||{}) } };
+    }catch(e){ return defaultState(); }
+  }
+  function saveState(){ localStorage.setItem(STORAGE, JSON.stringify(state)); }
+  let state = loadState();
+
+  function i(id){ return document.getElementById(id); }
+  function el(html){ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; }
+  function toast(msg){
+    const t=i("toast");
+    t.textContent=msg;
+    t.style.display="block";
+    clearTimeout(toast._t);
+    toast._t=setTimeout(()=>t.style.display="none", 2500);
+  }
+  function cafeName(id){ return (CAFES.find(c=>c.id===id)||{name:"Unknown"}).name; }
+  function logEvent(ev){ state.logs.push(ev); saveState(); }
+
+  const POINTS_KEY = "tassea_points_store_v1";
+  function loadPointsStore(){ try{ return JSON.parse(localStorage.getItem(POINTS_KEY) || "{}"); }catch(e){ return {}; } }
+  function savePointsStore(s){ localStorage.setItem(POINTS_KEY, JSON.stringify(s)); }
+  function getMemberCafePoints(memberId, cafeId){
+    const s=loadPointsStore();
+    return (s[memberId] && s[memberId][cafeId]) ? s[memberId][cafeId] : 0;
+  }
+  function setMemberCafePoints(memberId, cafeId, points){
+    const s=loadPointsStore();
+    s[memberId]=s[memberId]||{};
+    s[memberId][cafeId]=Math.max(0, Math.round(points));
+    savePointsStore(s);
+  }
+
+  function loadOccupancy(){
+    try{
+      const raw = localStorage.getItem(OCCUPANCY_SHARED_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" ? obj : {};
+    }catch(e){ return {}; }
+  }
+  function saveOccupancy(obj){ localStorage.setItem(OCCUPANCY_SHARED_KEY, JSON.stringify(obj)); }
+  function getCafeOccupancy(cafeId){ const occ=loadOccupancy(); return occ[String(cafeId)] || null; }
+  function setCafeOccupancy(cafeId, level){
+    const occ=loadOccupancy();
+    occ[String(cafeId)] = { level, ts: Date.now() };
+    saveOccupancy(occ);
+  }
+
+  function loadSharedFeed(){
+    try{
+      const raw = localStorage.getItem(FEED_SHARED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveSharedFeed(arr){ localStorage.setItem(FEED_SHARED_KEY, JSON.stringify(arr)); }
+
+  function setNavVisible(v){
+    i("nav").style.display = v ? "grid" : "none";
+    i("scroll").style.height = v ? "calc(100dvh - var(--navH) - env(safe-area-inset-top, 0px))"
+                                 : "calc(100dvh - env(safe-area-inset-top, 0px))";
+  }
+
+  function updateNav(){
+
+    document.querySelectorAll(".navItem").forEach(a=>{
+      const tab=a.getAttribute("data-tab");
+      const active=(tab===state.tab);
+      a.classList.toggle("active", active);
+      const dot=i(`dot-${tab}`);
+      if(dot) dot.style.display = active ? "block" : "none";
+    });
+  }
+
+  function goTab(tab){
+    state.tab=tab;
+    saveState();
+    render();
+  }
+
+  // ======= pages (unchanged logic, just your existing content below) =======
+  function render(){
+    const sc=i("scroll");
+    sc.scrollTop=0;
+    sc.innerHTML="";
+
+    if(!state.user){
+      setNavVisible(false);
+      sc.appendChild(renderLogin());
+      return;
+    }
+
+    setNavVisible(true);
+    updateNav();
+
+    if(state.tab==="scan") sc.appendChild(renderScan());
+    if(state.tab==="checkout") sc.appendChild(renderCheckout());
+    if(state.tab==="occupancy") sc.appendChild(renderOccupancy());
+    if(state.tab==="post") sc.appendChild(renderPost());
+    if(state.tab==="stats") sc.appendChild(renderStats());
+    if(state.tab==="settings") sc.appendChild(renderSettings());
+    if(state.tab==="admin") sc.appendChild(renderAdmin());
+  }
+
+  function renderLogin(){
+    const node = el(`
+      <div class="section">
+        <div class="subtitle">TASSEA • EMPLOYEE DEMO</div>
+        <div class="title serif">Staff Login</div>
+        <div class="rule"></div>
+        <div class="kicker">Demo-only: choose a role and café</div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="fieldLabel">Role</div>
+          <select class="input" id="role">
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+
+          <div class="fieldLabel">Café location</div>
+          <select class="input" id="cafe">
+            ${CAFES.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}
+          </select>
+
+          <div class="fieldLabel">PIN (demo)</div>
+          <input class="input" id="pin" placeholder="1234 (staff) / 9999 (admin)" inputmode="numeric"/>
+
+          <div class="infoBox">
+            <b>Demo PINs:</b> Staff = <b>1234</b> • Admin = <b>9999</b>
+          </div>
+
+          <div style="height:14px"></div>
+          <button class="btn btnPrimary" id="login">Login</button>
+        </div>
+      </div>
+    `);
+
+    node.querySelector("#login").addEventListener("click", ()=>{
+      const role = node.querySelector("#role").value;
+      const cafeId = parseInt(node.querySelector("#cafe").value, 10);
+      const pin = (node.querySelector("#pin").value||"").trim();
+
+      if(role==="staff" && pin!=="1234"){ toast("Wrong staff PIN"); return; }
+      if(role==="admin" && pin!=="9999"){ toast("Wrong admin PIN"); return; }
+
+      state.user = { role, cafeId };
+      state.tab = "scan";
+      saveState();
+      toast("Logged in");
+      render();
+    });
+
+    return node;
+  }
+
+  function renderSettings(){
+    const isAdmin = state.user && state.user.role === "admin";
+    const cafeId = state.user ? state.user.cafeId : 1;
+
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">TASSEA • STAFF</div>
+            <div class="title serif">Settings</div>
+            <div class="rule"></div>
+            <div class="kicker">Visible in the MVP, but locked (read-only).</div>
+          </div>
+          <div class="pill">${(state.user?.role||"staff").toUpperCase()}</div>
+        </div>
+
+        <div class="infoBox">
+          <b>Note:</b> Settings are intentionally non-editable for the MVP demo. This screen exists to show what staff/admin will be able to configure later.
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="fieldLabel">Logged in café</div>
+          <select class="input" disabled>
+            ${CAFES.map(c=>`<option value="${c.id}" ${c.id===cafeId?"selected":""}>${c.name}</option>`).join("")}
+          </select>
+
+          <div class="fieldLabel">Rewards configuration</div>
+          <input class="input" disabled value="Goal: ${state.config.rewardGoal} pts • +${state.config.pointsPerPurchase} pts / purchase"/>
+
+          <div class="fieldLabel">Multipliers</div>
+          <input class="input" disabled value="Favourite: ${Math.round(state.config.multFav*100)}% • 2nd fave: ${Math.round(state.config.multFav2*100)}% • Other: ${Math.round(state.config.multOther*100)}%"/>
+
+          <div class="fieldLabel">Role</div>
+          <input class="input" disabled value="${isAdmin ? "Admin (can access Admin tab)" : "Staff"}"/>
+        </div>
+
+        <div style="height:14px"></div>
+        
+        ${isAdmin ? `<div style="height:10px"></div><button class="btn" id="adminTools">Admin tools</button>` : ``}
+        <div style="height:10px"></div>
+        <button class="btn btnDanger" id="logout">Log out</button>
+
+      </div>
+    `);
+
+
+    const adminBtn = node.querySelector("#adminTools");
+    if(adminBtn){
+      adminBtn.addEventListener("click", ()=>{
+        goTab("admin");
+      });
+    }
+
+    node.querySelector("#logout").addEventListener("click", async ()=>{
+      await stopCamera();
+      state.user = null;
+      state.tab = "scan";
+      saveState();
+      toast("Logged out");
+      render();
+    });
+
+    return node;
+  }
+
+
+
+  // (rest of your existing employee pages)
+  // To keep this message readable, I’m reusing the exact same page logic you already had:
+  // scan / checkout / occupancy / post / stats / admin
+  // Paste your existing implementations below this line without changing them.
+
+  // --- Scanner ---
+  let camStream = null;
+  async function stopCamera(){
+    try{
+      if(camStream){
+        camStream.getTracks().forEach(t=>t.stop());
+        camStream=null;
+      }
+    }catch(e){}
+  }
+
+  async function startScanLoop(videoEl){
+    await stopCamera();
+
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio:false });
+      videoEl.srcObject = camStream;
+
+      const hasDetector = "BarcodeDetector" in window;
+      if(!hasDetector){
+        toast("No BarcodeDetector — use manual input");
+        return;
+      }
+
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+      toast("Scanning…");
+
+      const loop = async () => {
+        if(!camStream) return;
+        try{
+          const barcodes = await detector.detect(videoEl);
+          if(barcodes && barcodes.length){
+            const raw = (barcodes[0].rawValue || "").trim();
+            const match = raw.match(/TSA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/i);
+            if(match){
+              state.lastScannedMemberId = match[0].toUpperCase();
+              saveState();
+              logEvent({ ts: Date.now(), type:"scan", cafeId: state.user.cafeId, memberId: state.lastScannedMemberId, pointsDelta: 0 });
+              toast("Scanned " + state.lastScannedMemberId);
+              await stopCamera();
+              goTab("checkout");
+              return;
+            }
+          }
+        }catch(e){}
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }catch(e){
+      toast("Camera blocked (use manual input)");
+    }
+  }
+
+  function renderScan(){
+    const cafeId = state.user.cafeId;
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">LOCATION</div>
+            <div class="title serif">Scan</div>
+            <div class="rule"></div>
+            <div class="kicker">${cafeName(cafeId)} • Scan customer QR (or paste Member ID)</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Camera scanner</div>
+          <div class="small" style="margin-top:8px; line-height:1.45">
+            Camera scanning works best on HTTPS-hosted pages. If this file is opened locally, use manual input below.
+          </div>
+          <div style="height:12px"></div>
+          <video id="video" playsinline autoplay muted></video>
+
+          <div style="height:12px"></div>
+          <div class="btnRow">
+            <button class="btn btnSm" id="startCam">Start</button>
+            <button class="btn btnSm" id="stopCam">Stop</button>
+          </div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Manual fallback</div>
+          <div class="fieldLabel">Member ID</div>
+          <input class="input mono" id="member" placeholder="TSA-AB12-CD34-EF56" value="${escapeHtml(state.lastScannedMemberId||"")}" />
+
+          <div style="height:12px"></div>
+          <button class="btn btnPrimary" id="use">Use this customer</button>
+        </div>
+      </div>
+    `);
+
+    const video = node.querySelector("#video");
+
+    node.querySelector("#startCam").addEventListener("click", async ()=> startScanLoop(video));
+    node.querySelector("#stopCam").addEventListener("click", async ()=>{
+      await stopCamera();
+      toast("Camera stopped");
+    });
+
+    node.querySelector("#use").addEventListener("click", ()=>{
+      const memberId = (node.querySelector("#member").value||"").trim().toUpperCase();
+      if(!memberId.startsWith("TSA-")){
+        toast("Invalid Member ID (must start with TSA-)");
+        return;
+      }
+      state.lastScannedMemberId = memberId;
+      saveState();
+      logEvent({ ts: Date.now(), type:"scan", cafeId, memberId, pointsDelta: 0 });
+      toast("Customer loaded");
+      goTab("checkout");
+    });
+
+    return node;
+  }
+
+  function renderCheckout(){
+    const cafeId = state.user.cafeId;
+    const memberId = state.lastScannedMemberId;
+
+    const goal = state.config.rewardGoal;
+    const pts = memberId ? getMemberCafePoints(memberId, cafeId) : 0;
+    const pct = Math.min(100, Math.round((pts/goal)*100));
+    const ready = pts >= goal;
+
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">CHECKOUT</div>
+            <div class="title serif">Customer</div>
+            <div class="rule"></div>
+            <div class="kicker">${cafeName(cafeId)}</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Member</div>
+          <div class="mono" style="margin-top:10px; letter-spacing:2px; color:var(--ink)">${memberId || "No customer loaded"}</div>
+
+          <div class="infoBox" style="margin-top:12px">
+            <b>Goal:</b> ${goal} pts • <b>Purchase:</b> ${state.config.pointsPerPurchase} base pts (demo uses "Other" multiplier)
+          </div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Points at this café</div>
+          <div style="margin-top:10px; font-weight:700; font-size:18px">${pts} / ${goal}</div>
+          <div style="height:10px"></div>
+          <div style="height:8px; border-radius:999px; background: rgba(186,157,138,.45); overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background: var(--ink)"></div>
+          </div>
+
+          <div style="height:14px"></div>
+          <div class="btnRow">
+            <button class="btn btnSm" id="addPurchase">Add purchase</button>
+            <button class="btn btnSm" id="add3">+3 purchases</button>
+          </div>
+
+          <div style="height:12px"></div>
+          <button class="btn ${ready ? "btnPrimary" : ""}" id="redeem" ${ready ? "" : "disabled"}>${ready ? "Redeem reward" : "Not ready"}</button>
+        </div>
+
+        <div class="btnRow" style="margin-top:14px">
+          <button class="btn" id="backToScan">Back to scan</button>
+          <button class="btn btnDanger" id="clearCustomer">Clear</button>
+        </div>
+      </div>
+    `);
+
+    node.querySelector("#backToScan").addEventListener("click", ()=>goTab("scan"));
+    node.querySelector("#clearCustomer").addEventListener("click", ()=>{
+      state.lastScannedMemberId = "";
+      saveState();
+      toast("Cleared");
+      render();
+    });
+
+    const addPts = (n) => {
+      if(!memberId){ toast("Scan a customer first"); return; }
+      const base = state.config.pointsPerPurchase * n;
+      const delta = Math.round(base * state.config.multOther);
+      const cur = getMemberCafePoints(memberId, cafeId);
+      setMemberCafePoints(memberId, cafeId, cur + delta);
+      logEvent({ ts: Date.now(), type:"purchase", cafeId, memberId, pointsDelta: delta });
+      toast(`+${delta} pts`);
+      render();
+    };
+
+    node.querySelector("#addPurchase").addEventListener("click", ()=>addPts(1));
+    node.querySelector("#add3").addEventListener("click", ()=>addPts(3));
+
+    node.querySelector("#redeem").addEventListener("click", ()=>{
+      if(!memberId) return;
+      setMemberCafePoints(memberId, cafeId, 0);
+      logEvent({ ts: Date.now(), type:"redeem", cafeId, memberId, pointsDelta: -goal });
+      toast("Redeemed");
+      render();
+    });
+
+    return node;
+  }
+
+  function renderOccupancy(){
+    const cafeId = state.user.cafeId;
+    const entry = getCafeOccupancy(cafeId);
+    const now = Date.now();
+    const last = entry ? entry.ts : 0;
+    const minsSince = last ? Math.floor((now - last) / 60000) : null;
+    const canUpdate = !last || (now - last) >= 60 * 60 * 1000;
+    const remainingMin = last ? Math.max(0, 60 - minsSince) : 0;
+
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">STORE STATUS</div>
+            <div class="title serif">Occupancy</div>
+            <div class="rule"></div>
+            <div class="kicker">${cafeName(cafeId)} • Update once per hour</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Current status</div>
+          <div style="margin-top:10px; font-weight:700; font-size:18px;">
+            ${entry ? entry.level : "Not set"}
+          </div>
+          <div class="small" style="margin-top:6px;">
+            ${entry ? `Last updated: ${minsSince} min ago` : `No update yet`}
+          </div>
+
+          <div class="infoBox">
+            This shows in the customer Discover tab so clients can choose a quieter café.
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="btnRow">
+            <button class="btn btnSm" id="low" ${canUpdate ? "" : "disabled"}>Low</button>
+            <button class="btn btnSm" id="med" ${canUpdate ? "" : "disabled"}>Medium</button>
+            <button class="btn btnSm" id="high" ${canUpdate ? "" : "disabled"}>High</button>
+          </div>
+
+          ${canUpdate ? "" : `
+            <div class="small" style="margin-top:10px;">
+              You can update again in <b style="color:var(--ink)">${remainingMin}</b> min.
+            </div>
+          `}
+        </div>
+      </div>
+    `);
+
+    const set = (level) => {
+      setCafeOccupancy(cafeId, level);
+      logEvent({ ts: Date.now(), type:"occupancy", cafeId, memberId:"", pointsDelta: 0, level });
+      toast("Occupancy updated");
+      render();
+    };
+
+    node.querySelector("#low").addEventListener("click", ()=>set("Low"));
+    node.querySelector("#med").addEventListener("click", ()=>set("Medium"));
+    node.querySelector("#high").addEventListener("click", ()=>set("High"));
+
+    return node;
+  }
+
+  function renderPost(){
+    const cafeId = state.user.cafeId;
+    const isAdmin = state.user.role === "admin";
+    const posts = loadSharedFeed().sort((a,b)=>(b.ts||0)-(a.ts||0));
+
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">COMMUNICATION</div>
+            <div class="title serif">Post</div>
+            <div class="rule"></div>
+            <div class="kicker">Create posts that appear in the customer Feed</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">New post</div>
+
+          <div class="fieldLabel">Café</div>
+          <select class="input" id="cafe">
+            ${CAFES.map(c=>`<option value="${c.id}" ${c.id===cafeId?"selected":""}>${c.name}</option>`).join("")}
+          </select>
+
+          <div class="fieldLabel">Tag</div>
+          <select class="input" id="tag">
+            <option>EVENT</option>
+            <option>NEW BEANS</option>
+            <option>MENU</option>
+            <option>NEWS</option>
+          </select>
+
+          <div class="fieldLabel">Title</div>
+          <input class="input" id="title" placeholder="e.g., Live jazz night + charity cause" />
+
+          <div class="fieldLabel">Short description</div>
+          <input class="input" id="body" placeholder="What should the customer know in 1 line?" />
+
+          <div class="fieldLabel">Details</div>
+          <input class="input" id="details" placeholder="Time, location notes, tasting notes, etc." />
+
+          <div style="height:12px"></div>
+          <button class="btn btnPrimary" id="publish">Publish</button>
+
+          <div class="infoBox">
+            ${isAdmin ? "<b>Admin tip:</b> posts show instantly in the customer demo." : "<b>MVP note:</b> we’re testing if posts drive visits."}
+          </div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Recent posts (shared)</div>
+          <div class="list" style="padding-top:12px" id="list"></div>
+          <div style="height:10px"></div>
+          <button class="btn btnDanger" id="clearPosts">Clear all shared posts</button>
+        </div>
+      </div>
+    `);
+
+    const list = node.querySelector("#list");
+    if(!posts.length){
+      list.appendChild(el(`<div class="small">No shared posts yet.</div>`));
+    }else{
+      posts.slice(0,6).forEach(p=>{
+        const row = el(`
+          <div class="card pad" style="box-shadow:none">
+            <div class="rowBetween">
+              <div>
+                <div class="subtitle" style="margin:0">${p.tag}</div>
+                <div style="font-weight:700; margin-top:8px">${escapeHtml(p.title)}</div>
+                <div class="small" style="margin-top:6px">${escapeHtml(p.body || "")}</div>
+              </div>
+              <button class="btn btnSm" data-del="${p.id}">Del</button>
+            </div>
+          </div>
+        `);
+        row.querySelector("[data-del]").addEventListener("click", ()=>{
+          const id = p.id;
+          const cur = loadSharedFeed().filter(x=>x.id!==id);
+          saveSharedFeed(cur);
+          toast("Deleted");
+          render();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    node.querySelector("#publish").addEventListener("click", ()=>{
+      const cafe = parseInt(node.querySelector("#cafe").value, 10);
+      const tag = node.querySelector("#tag").value.trim();
+      const title = node.querySelector("#title").value.trim();
+      const body = node.querySelector("#body").value.trim();
+      const details = node.querySelector("#details").value.trim();
+
+      if(!title || !body){
+        toast("Title + short description required");
+        return;
+      }
+
+      const post = {
+        id: "sp_" + Math.random().toString(16).slice(2),
+        ts: Date.now(),
+        when: "Just now",
+        cafeId: cafe,
+        tag,
+        title,
+        body,
+        details
+      };
+
+      const cur = loadSharedFeed();
+      cur.unshift(post);
+      saveSharedFeed(cur);
+      logEvent({ ts: Date.now(), type:"post", cafeId: cafe, memberId:"", pointsDelta: 0 });
+
+      toast("Published");
+      render();
+    });
+
+    node.querySelector("#clearPosts").addEventListener("click", ()=>{
+      saveSharedFeed([]);
+      toast("Shared posts cleared");
+      render();
+    });
+
+    return node;
+  }
+
+  function renderStats(){
+    const cafeId = state.user.cafeId;
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+    const today = state.logs.filter(l => l.ts >= startOfDay);
+    const scans = today.filter(l => l.type==="scan").length;
+    const purchases = today.filter(l => l.type==="purchase").length;
+    const redeems = today.filter(l => l.type==="redeem").length;
+    const occUpdates = today.filter(l => l.type==="occupancy").length;
+    const posts = today.filter(l => l.type==="post").length;
+
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">ANALYTICS</div>
+            <div class="title serif">Stats</div>
+            <div class="rule"></div>
+            <div class="kicker">${cafeName(cafeId)} • Demo stats (local)</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        <div class="card pad" style="margin-top:14px">
+          <div class="subtitle" style="margin:0">Today</div>
+          <div style="height:10px"></div>
+          <div class="small"><b style="color:var(--ink)">Scans:</b> ${scans}</div>
+          <div class="small"><b style="color:var(--ink)">Purchases:</b> ${purchases}</div>
+          <div class="small"><b style="color:var(--ink)">Redeems:</b> ${redeems}</div>
+          <div class="small"><b style="color:var(--ink)">Occupancy updates:</b> ${occUpdates}</div>
+          <div class="small"><b style="color:var(--ink)">Feed posts:</b> ${posts}</div>
+        </div>
+
+        <div class="infoBox">
+          <b>MVP operator metrics:</b> scan success rate, checkout speed, redeems/day, occupancy compliance, posts → visits.
+        </div>
+
+        <div style="height:14px"></div>
+        <button class="btn btnDanger" id="wipe">Reset local stats</button>
+      </div>
+    `);
+
+    node.querySelector("#wipe").addEventListener("click", ()=>{
+      state.logs = [];
+      saveState();
+      toast("Stats cleared");
+      render();
+    });
+
+    return node;
+  }
+
+  function renderAdmin(){
+    const isAdmin = state.user.role === "admin";
+    const node = el(`
+      <div class="section">
+        <div class="rowBetween">
+          <div>
+            <div class="subtitle">ADMIN</div>
+            <div class="title serif">Settings</div>
+            <div class="rule"></div>
+            <div class="kicker">Reward rules + MVP tools</div>
+          </div>
+          <div class="pill">${state.user.role.toUpperCase()}</div>
+        </div>
+
+        ${!isAdmin ? `
+          <div class="infoBox"><b>Admin only.</b> Log in as Admin to change settings.</div>
+        ` : `
+          <div class="card pad" style="margin-top:14px">
+            <div class="subtitle" style="margin:0">Reward configuration</div>
+
+            <div class="fieldLabel">Reward goal (points)</div>
+            <input class="input" id="goal" inputmode="numeric" value="${state.config.rewardGoal}"/>
+
+            <div class="fieldLabel">Points per purchase (base)</div>
+            <input class="input" id="ppp" inputmode="numeric" value="${state.config.pointsPerPurchase}"/>
+
+            <div class="fieldLabel">Multiplier — Favourite</div>
+            <input class="input" id="m1" value="${state.config.multFav.toFixed(2)}"/>
+
+            <div class="fieldLabel">Multiplier — 2nd Favourite</div>
+            <input class="input" id="m2" value="${state.config.multFav2.toFixed(2)}"/>
+
+            <div class="fieldLabel">Multiplier — Other</div>
+            <input class="input" id="m3" value="${state.config.multOther.toFixed(2)}"/>
+
+            <div style="height:14px"></div>
+            <button class="btn btnPrimary" id="save">Save settings</button>
+          </div>
+        `}
+      </div>
+    `);
+
+    if(isAdmin){
+      node.querySelector("#save").addEventListener("click", ()=>{
+        const goal = parseInt(node.querySelector("#goal").value, 10);
+        const ppp  = parseInt(node.querySelector("#ppp").value, 10);
+        const m1 = parseFloat(node.querySelector("#m1").value);
+        const m2 = parseFloat(node.querySelector("#m2").value);
+        const m3 = parseFloat(node.querySelector("#m3").value);
+
+        if(!Number.isFinite(goal) || goal <= 0){ toast("Invalid goal"); return; }
+        if(!Number.isFinite(ppp) || ppp <= 0){ toast("Invalid points/purchase"); return; }
+        if(!Number.isFinite(m1) || !Number.isFinite(m2) || !Number.isFinite(m3)){ toast("Invalid multipliers"); return; }
+
+        state.config.rewardGoal = goal;
+        state.config.pointsPerPurchase = ppp;
+        state.config.multFav = m1;
+        state.config.multFav2 = m2;
+        state.config.multOther = m3;
+        saveState();
+        toast("Saved");
+        render();
+      });
+    }
+
+    return node;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+    }[c]));
+  }
+
+  function wireNav(){
+    i("nav").addEventListener("click", (e)=>{
+      const a = e.target.closest(".navItem");
+      if(!a) return;
+      e.preventDefault();
+      const tab = a.getAttribute("data-tab");
+      if(tab==="admin" && state.user.role!=="admin"){ toast("Admin only"); return; }
+      goTab(tab);
+    });
+  }
+
+  mountIcons();
+  wireNav();
+  render();
+</script>
+</body>
+</html>
